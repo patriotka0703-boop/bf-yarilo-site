@@ -375,7 +375,10 @@
   }
   function media(container,group,pageSize=24) {
     if(!container)return;container.replaceChildren();
-    const entries=[...group.photos.map(p=>[p,'photo']),...group.videos.map(p=>[p,'video'])];
+  const entries = container.dataset.direction === 'rehab'
+  ? [...group.videos].reverse().map(p => [p, 'video'])
+      .concat([...group.photos].reverse().map(p => [p, 'photo']))
+  : [...group.photos.map(p => [p, 'photo']), ...group.videos.map(p => [p, 'video'])];
     let shown=0;const more=text('button','Показать ещё','btn btn-ghost');more.type='button';
     function appendPage(){more.remove();
       for(const [p,type] of entries.slice(shown,shown+pageSize)) {
@@ -389,11 +392,35 @@
           figure.append(M.videoElement(src,caption));
         }
  
-        if (caption) {
-          const captionElement = text('figcaption', '', 'media-caption');
-          captionElement.append(formattedCaption(caption));
-          figure.append(captionElement);
-        }
+       if (caption) {
+  const captionElement = text('figcaption', '', 'media-caption');
+
+  if (container.dataset.direction === 'rehab') {
+    const title = caption.split('\n')[0].replace(/\*\*/g, '').trim();
+    const heading = text('strong', title);
+    heading.style.cssText = 'display:block;margin:12px 0;font-size:16px;';
+
+    const details = document.createElement('details');
+    const summary = text('summary', 'Читать полностью');
+    summary.style.cssText = 'cursor:pointer;color:#176b42;font-weight:700;padding:10px 0;';
+
+    const body = document.createElement('div');
+    body.append(formattedCaption(caption));
+
+    details.append(summary, body);
+    details.addEventListener('toggle', () => {
+      summary.textContent = details.open
+        ? 'Свернуть статью'
+        : 'Читать полностью';
+    });
+
+    captionElement.append(heading, details);
+  } else {
+    captionElement.append(formattedCaption(caption));
+  }
+
+  figure.append(captionElement);
+}
 
         container.append(figure);
       }
