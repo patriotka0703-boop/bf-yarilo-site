@@ -344,7 +344,7 @@
 
 .hero .hero-cover .hero-qr-link {
   flex-shrink: 0;
-  width: 165px;
+width: 185px;
   padding: 4px;
   border-radius: 10px;
   box-shadow: none;
@@ -357,11 +357,11 @@
   }
 
   .hero .hero-cover .hero-qr-link {
-    width: 125px;
+  width: 138px;
   }
 
   .hero-donation-copy p {
-    font-size: 12px;
+font-size: 12px;
   }
 
   .hero-donation-copy span {
