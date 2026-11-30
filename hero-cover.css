@@ -383,30 +383,70 @@
     font-size: 9px;
   }
 }
-/* ЯРИЛО — QR-код под кнопкой помощи */
+/* ЯРИЛО — блок пожертвований через СБП */
 
 .hero .hero-cover .hero-donation {
-  position: static;
-  width: 130px;
+  position: static;box-sizing: border-box;
+  width: 100%;
   min-width: 0;
-  max-width: 130px;
-  margin: 8px 17px 0 auto;
+  max-width: none;
+  margin: 14px 0 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.hero-donation-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-donation-copy strong {
   display: block;
+  color: #b8870b;
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.hero-donation-copy p {
+  margin: 8px 0;
+  color: #123d2b;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.hero-donation-copy span {
+  color: #07503b;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .hero .hero-cover .hero-qr-link {
-  padding: 3px;
-  border-radius: 8px;
+  flex-shrink: 0;
+  width: 165px;
+  padding: 4px;
+  border-radius: 10px;
   box-shadow: none;
-}
-
-.hero .hero-cover .hero-qr-caption {
-  display: none;
 }
 
 @media (max-width: 540px) {
   .hero .hero-cover .hero-donation {
-    width: 115px;
-    margin: 8px 5px 0 auto;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .hero .hero-cover .hero-qr-link {
+    width: 125px;
+  }
+
+  .hero-donation-copy p {
+    font-size: 12px;
+  }
+
+  .hero-donation-copy span {
+    font-size: 12px;
   }
 }
