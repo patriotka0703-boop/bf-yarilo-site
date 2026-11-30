@@ -192,15 +192,14 @@ aria-expanded="false"
   </p>
 
   <script>
-    (async function () {
-      await window.yariloDataReady;
-      const url = window.YARILO?.donation?.paymentUrl;
-      if (url && url.startsWith('https://')) {
-        document.getElementById('sbp-help-button').href = url;
-      }
-    })();
-  </script>
-
+  document.addEventListener('DOMContentLoaded', async function () {
+  await window.yariloDataReady;
+  const url = window.YARILO?.donation?.paymentUrl;
+  if (url && url.startsWith('https://')) {
+    document.getElementById('sbp-help-button').href = url;
+  }
+});
+</script>
 </div>
 
 
