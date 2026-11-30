@@ -383,3 +383,30 @@
     font-size: 9px;
   }
 }
+/* ЯРИЛО — QR-код под кнопкой помощи */
+
+.hero .hero-cover .hero-donation {
+  position: static;
+  width: 130px;
+  min-width: 0;
+  max-width: 130px;
+  margin: 8px 17px 0 auto;
+  display: block;
+}
+
+.hero .hero-cover .hero-qr-link {
+  padding: 3px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.hero .hero-cover .hero-qr-caption {
+  display: none;
+}
+
+@media (max-width: 540px) {
+  .hero .hero-cover .hero-donation {
+    width: 115px;
+    margin: 8px 5px 0 auto;
+  }
+}
