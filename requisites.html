@@ -126,13 +126,19 @@ ym(113599500,'init',{
 <div class="yarilo-qr-card">
   <h3>Поддержите срочный сбор</h3>
 
-  <img src="qr-sovcombank.png"
-       alt="QR-код для пожертвований БФ ЯРИЛО"
-       loading="lazy">
+  <img id="requisites-qr"
+       alt="QR-код СБП для пожертвований БФ ЯРИЛО"
+       hidden>
 
-  <a class="yarilo-help-btn" href="donate.html">
-    ❤️ Помочь
+  <a id="requisites-sbp"
+     class="yarilo-help-btn"
+     href="donate.html">
+    ❤️ Помочь через СБП
   </a>
+
+  <p id="requisites-qr-note"
+     style="font-size:13px;margin-top:15px;">
+  </p>
 </div>
 
 </div>
@@ -143,5 +149,32 @@ ym(113599500,'init',{
 <footer>
 <div class="container">Благотворительный фонд «ЯРИЛО»</div>
 </footer>
+    <script src="site-data.js?v=20260928.12"></script>
+<script src="site-data-loader.js?v=20260928.12"></script>
+
+<script>
+(async function () {
+  await window.yariloDataReady;
+
+  const donation = window.YARILO?.donation;
+  if (!donation) return;
+
+  const qr = document.getElementById('requisites-qr');
+  const button = document.getElementById('requisites-sbp');
+  const note = document.getElementById('requisites-qr-note');
+
+  if (donation.qrImage) {
+    qr.src = donation.qrImage;
+    qr.hidden = false;
+  }
+
+  if (donation.paymentUrl &&
+      donation.paymentUrl.startsWith('https://')) {
+    button.href = donation.paymentUrl;
+  }
+
+  note.textContent = donation.qrNote || '';
+})();
+</script>
 </body>
 </html>
