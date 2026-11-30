@@ -620,8 +620,6 @@ bf-yarilo.ru
       el.textContent = value;
     }
   }
-
-  setText("foundation-short-name", data.foundation.shortName);
   setText("footer-short-name", data.foundation.shortName);
  const foundationName = document.getElementById("foundation-name");
 
@@ -654,19 +652,12 @@ if (urgentLink && typeof urgentUrl === "string" && urgentUrl.trim()) {
     console.warn("Некорректная ссылка срочного сбора", error);
   }
 }
-
-  setText("mission-title", data.home.missionTitle);
-  setText("mission-text", data.home.missionText);
-
   setText("about-title", data.home.aboutTitle);
   setText("about-text", data.home.aboutText);
 
   setText("result-recipients", data.results.recipients);
   setText("result-cities", data.results.cities);
   setText("result-cities-text", data.results.citiesText);
-
-
-
   setText("support-title", data.support.title);
   setText("support-text", data.support.text);
 
