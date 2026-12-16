@@ -356,6 +356,77 @@
     fragment.append(document.createTextNode(value.slice(last)));
     return fragment;
   }
+function viewNewsPhoto(src,description) {
+    const dialog = document.createElement('dialog');
+    dialog.className='photo-dialog';
+    dialog.setAttribute('aria-label','Просмотр изображения');
+    dialog.style.cssText='box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:100%;max-height:100%;padding:0;border-radius:0;background:#122921;color:white;overflow:hidden';
+    const bar=text('div','');
+    bar.style.cssText='display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:8px 4px';
+    const action=(title,label)=>{
+      const button=text('button',title);
+      button.type='button';
+      button.setAttribute('aria-label',label);
+      button.style.cssText='margin:0;min-width:42px;min-height:44px;background:white;color:#122921;border:0;border-radius:10px;font:600 16px system-ui;cursor:pointer;padding:6px 10px';
+      bar.append(button);
+      return button;
+    };
+    const minus=action('−','Уменьшить');
+    const reset=action('100%','По ширине экрана');
+    const plus=action('+','Увеличить');
+    const close=action('Закрыть','Закрыть');
+    const pane=text('div','');
+    pane.tabIndex=0;
+    pane.style.cssText='min-height:0;overflow:auto;overscroll-behavior:contain;background:#263932';
+    const img=new Image();
+    img.alt=description || 'Изображение к новости';
+    img.style.cssText='width:100%;height:auto;max-height:none;max-width:none;margin:0 auto;cursor:zoom-in';
+    img.src=src;
+    pane.append(img);
+    if(description) {
+      const caption=text('p','','media-caption');
+      caption.style.cssText='color:white;margin:16px auto;max-width:min(90%,800px)';
+      caption.append(formattedCaption(description));
+      pane.append(caption);
+    }
+    const sizes=[50,75,100,125,150,200,250,300,400,500];
+    let level=2;
+    function zoom(next,x=pane.clientWidth/2,y=pane.clientHeight/2) {
+      const pos=pane.getBoundingClientRect(),old=img.getBoundingClientRect();
+      if(!old.width || !old.height)return;
+      const fx=(pos.left+x-old.left)/old.width,fy=(pos.top+y-old.top)/old.height;
+      level=Math.max(0,Math.min(next,sizes.length-1));
+      reset.textContent=img.style.width=sizes[level]+'%';
+      const rect=img.getBoundingClientRect();
+      pane.scrollLeft+=rect.left+fx*rect.width-pos.left-x;
+      pane.scrollTop+=rect.top+fy*rect.height-pos.top-y;
+      minus.disabled=level===0;
+      plus.disabled=level===sizes.length-1;
+      img.style.cursor=level>=5?'zoom-out':'zoom-in';
+    }
+    minus.onclick=()=>zoom(level-1);
+    plus.onclick=()=>zoom(level+1);
+    reset.onclick=()=>zoom(2);
+    img.onclick=e=>{
+      const r=pane.getBoundingClientRect();
+      zoom(level>=5?2:5,e.clientX-r.left,e.clientY-r.top);
+    };
+    close.onclick=()=>dialog.close();
+    dialog.onkeydown=e=>{
+      if(['+','=','-','0'].includes(e.key)&&!e.ctrlKey&&!e.metaKey){
+        e.preventDefault();
+        zoom(e.key==='0'?2:level+(e.key==='-'?-1:1));
+      }
+    };
+    dialog.append(bar,pane);
+    document.body.append(dialog);
+    dialog.showModal();
+    dialog.style.display='grid';
+    dialog.style.gridTemplateRows='auto minmax(0,1fr)';
+    const root=document.documentElement, previous=root.style.overflow;
+    root.style.overflow='hidden';
+    dialog.onclose=()=>{root.style.overflow=previous;dialog.remove();};
+  }
   function enlarge(src, description) {
     const dialog=document.createElement('dialog');dialog.className='photo-dialog';
     const close=text('button','Закрыть','btn btn-small');close.onclick=()=>dialog.close();
@@ -387,7 +458,16 @@
         if(type==='photo') {
           const button=document.createElement('button');button.type='button';button.className='gallery-photo';button.setAttribute('aria-label','Увеличить фото');
           const img=document.createElement('img');img.src=src;img.alt=caption?caption.slice(0,200):'Фото работы фонда';img.loading='lazy';
-          button.append(img);button.onclick=()=>enlarge(src,caption);figure.append(button);
+          button.append(img);
+          if (location.pathname.endsWith('/news.html') && container.classList.contains('publication-media')) {
+            img.style.maxHeight='none';
+            const hint=text('span','Увеличить изображение ⤢','text-link');
+            hint.style.cssText='display:block;margin:10px auto 4px;font-size:16px';
+            button.prepend(hint);
+            button.setAttribute('aria-label','Увеличить изображение');
+            button.onclick=()=>viewNewsPhoto(src,caption);
+          } else button.onclick=()=>enlarge(src,caption);
+          figure.append(button);
         } else {
           figure.append(M.videoElement(src,caption));
         }
@@ -441,53 +521,102 @@
     const heading=document.querySelector('.page-hero h1'), intro=document.querySelector('.page-hero .lead');
     if(heading)heading.textContent=page.title;if(intro)intro.textContent=page.intro;
     const grid=document.querySelector(publicationKind==='news'?'.news-grid':'.cards');
-   if(grid){grid.replaceChildren();for(const item of [...page.items].sort((a,b)=>(b.date||'').localeCompare(a.date||''))){
-      const card=text('article','','news-card');
-      if(item.date){const time=text('time',new Date(item.date+'T12:00:00Z').toLocaleDateString('ru-RU'));time.dateTime=item.date;card.append(time);}
-      else if(item.label)card.append(text('p',item.label,'eyebrow'));
-      card.append(text('h2',item.title),text('p',item.text));
-      const gallery=text('div','','publication-media');media(gallery,item);card.append(gallery);
-      if(item.link){const href=M.safeURL(item.link);if(href){const link=text('a','Подробнее →','text-link');link.href=href;card.append(link);}}
-      grid.append(card);
-     
-      if (publicationKind === 'news') {
-        const fullText = item.text || '';
-        const hasMedia = item.photos.length > 0 || item.videos.length > 0;
-        const needsExpand = fullText.length > 220 || hasMedia;
-
-        if (needsExpand) {
-          const content = [...card.children].filter(el =>
-            el.tagName === 'P' || el.classList.contains('publication-media')
-          );
-
-          const preview = document.createElement('p');
-          const shortText = fullText.slice(0, 220);
-          const lastSpace = shortText.lastIndexOf(' ');
-          preview.textContent = fullText.length > 220
-            ? shortText.slice(0, lastSpace > 100 ? lastSpace : 220) + '…'
-            : fullText;
-
-          const details = document.createElement('details');
-          const summary = document.createElement('summary');
-          summary.className = 'text-link';
-          summary.textContent = 'Читать полностью';
-          summary.style.cssText = 'cursor:pointer;padding:12px 0';
-
-          details.append(summary, ...content);
-          card.append(preview, details);
-
-          details.addEventListener('toggle', () => {
-            preview.hidden = details.open;
-            summary.textContent = details.open
-              ? 'Свернуть новость'
-              : 'Читать полностью';
-            card.style.gridColumn = details.open ? '1 / -1' : '';
-          });
+    if (grid) {
+      grid.replaceChildren();
+      const news = publicationKind === 'news';
+      const id = news ? new URLSearchParams(location.search).get('id') : null;
+      const single = id !== null;
+      const items = [...page.items].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+      const back = () => {
+        const a = text('a','← Все новости','text-link');
+        a.href = 'news.html';
+        return a;
+      };
+      if (single) {
+        const item = items.find(row => row.id === id);
+        const title = item ? item.title : 'Новость не найдена';
+        document.title = title + ' — БФ «ЯРИЛО»';
+        const crumbs = document.querySelector('.page-hero .breadcrumbs');
+        if (crumbs) crumbs.replaceChildren(back());
+        if (heading) {
+          heading.textContent = title;
+          heading.style.cssText = 'font-size:clamp(24px,3vw,38px);overflow-wrap:anywhere;line-height:1.2';
+        }
+        if (intro) intro.hidden = true;
+        grid.style.cssText = 'display:block;max-width:840px;margin:auto';
+        if (!item) grid.append(back());
+        else {
+          const url = new URL('news.html', location.href);
+          url.searchParams.set('id',id);
+          const canonical = document.querySelector('link[rel="canonical"]');
+          if (canonical) canonical.href = url.href;
+          for (const [selector,value] of [
+            ['meta[property="og:url"]',url.href],
+            ['meta[property="og:title"]',title],
+            ['meta[name="description"]',(item.text||'').trim().slice(0,180)],
+            ['meta[property="og:description"]',(item.text||'').trim().slice(0,180)]
+          ]) {
+            const tag = document.querySelector(selector);
+            if (tag) tag.content = value;
+          }
         }
       }
-    }}
+      for (const item of items) {
+        if (single && item.id !== id) continue;
+        const card = text('article','','news-card');
+        if (item.date) {
+          const time = text('time',new Date(item.date+'T12:00:00Z').toLocaleDateString('ru-RU'));
+          time.dateTime = item.date;
+          card.append(time);
+        }
+        if (item.label && (news || !item.date)) card.append(text('p',item.label,'eyebrow'));
+        if (news && !single) {
+          const href = 'news.html?id=' + encodeURIComponent(item.id);
+          const title = text('h2','');
+          const anchor = text('a',item.title);
+          anchor.href = href;
+          anchor.style.color = 'inherit';
+          title.style.overflowWrap = 'anywhere';
+          title.append(anchor);
+          const body = (item.text || '').trim().replace(/\s+/g,' ');
+          const short = Array.from(body).slice(0,220).join('');
+          const cut = short.lastIndexOf(' ');
+          const preview = short.length === body.length ? short : short.slice(0,cut>100?cut:short.length)+'…';
+          const read = text('a','Читать полностью →','text-link');
+          read.href = href;
+          read.setAttribute('aria-label','Читать полностью — '+item.title);
+          card.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start';
+          read.style.marginTop = 'auto';
+          card.append(title);
+          if (preview) card.append(text('p',preview));
+          card.append(read);
+        } else {
+          if (!single) card.append(text('h2',item.title));
+          const body = text('p',item.text);
+          if (single) body.style.cssText = 'font-size:clamp(16px,1.5vw,18px);line-height:1.65;white-space:pre-line;overflow-wrap:anywhere';
+          card.append(body);
+          const gallery=text('div','','publication-media');
+          media(gallery,item);
+          card.append(gallery);
+          if (item.link) {
+            const href=M.safeURL(item.link);
+            if (href) {
+              const link=text('a','Подробнее →','text-link');
+              link.href=href;
+              card.append(link);
+            }
+          }
+        }
+        grid.append(card);
+        if (single) {
+          const nav = text('p','');
+          nav.append(back());
+          grid.append(nav);
+          break;
+        }
+      }
+    }
   }
-
   // The homepage cover and donation overlay are managed by hero-cover.js.
   const donationURL=M.safeURL(d.donation.url,location.href), donationText=d.donation.text || 'Пожертвовать';
   document.querySelectorAll('a.btn[href="donate.html"],a[data-donation]').forEach(a=>{if(donationURL)a.href=donationURL;a.textContent=donationText;});
