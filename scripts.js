@@ -572,14 +572,53 @@
       icon.append(svg);a.append(icon,text('span',label));
       links.append(a);
     }
-    const rutube=text('a','','social-link social-rutube');
-    rutube.href='https://rutube.ru/channel/56682149/shorts/';
-    rutube.target='_blank';
-    rutube.rel='noopener noreferrer';
-    rutube.setAttribute('aria-label','RUTUBE фонда ЯРИЛО — открыть в новой вкладке');
-    const rutubeIcon=text('span','▶','social-icon');
-    rutube.append(rutubeIcon,text('span','RUTUBE'));
-    links.append(rutube);
+      const call = document.getElementById('call-button');
+    const box = text('div', '');
+
+    box.style.cssText =
+      'display:flex;flex-wrap:wrap;gap:12px;margin-top:16px';
+
+    for (const [key, name, icon] of [
+      ['rutube', 'RUTUBE', '▶'],
+      ['max', 'MAX', 'М']
+    ]) {
+
+      const url = M.socialURL(d.socials[key] ??
+        (key === 'rutube'
+        ? 'https://rutube.ru/channel/56682149/'
+        : ''));
+
+      if (!url) continue;
+
+      const a = text('a', '', 'social-link social-' + key);
+
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+
+      a.setAttribute('aria-label',
+        name + ' фонда — открыть в новой вкладке');
+
+      a.append(
+        text('span', icon, 'social-icon'),
+        text('span', name)
+      );
+
+      links.append(a);
+
+      const button = a.cloneNode(false);
+      button.className = 'btn';
+      button.textContent = name;
+
+      box.append(button);
+    }
+
+    if (call && box.children.length) {
+      call.after(
+        text('h3', 'Следите за работой фонда'),
+        box
+      );
+    }
 
     if(links.children.length)footer.append(links);
   }
