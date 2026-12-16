@@ -606,20 +606,107 @@
 
       links.append(a);
 
-      const button = a.cloneNode(false);
-      button.className = 'btn';
-      button.textContent = name;
-
-      box.append(button);
+           if (key === 'max') {
+        a.firstElementChild.style.background =
+          'linear-gradient(135deg,#008cff,#7538ea)';
+      }
     }
 
-    if (call && box.children.length) {
-      call.after(
-        text('h3', 'Следите за работой фонда'),
-        box
-      );
-    }
+    const grid = call?.closest('.contact-grid');
 
+    if (grid && links.children.length) {
+
+      const panel = text('section', '', 'container');
+
+      panel.style.cssText = `
+        margin-top:32px;
+        padding:32px 18px;
+        background:#103329;
+        border-radius:22px;
+        text-align:center;
+        border:1px solid #c9a44c;
+        box-shadow:0 6px 20px #00000012;
+      `;
+
+      const title = text('h2',
+        'Следите за работой фонда');
+
+      title.style.cssText = `
+        color:#f3d482;
+        font-size:clamp(21px,3vw,28px);
+        margin:0 0 12px;
+      `;
+
+      const description = text('p',
+        'Новости фонда, отчёты о поездках и истории людей, которым мы помогаем.');
+
+      description.style.cssText = `
+        color:#f6f3ea;
+        font-size:16px;
+        margin:0 0 22px;
+        line-height:1.6;
+      `;
+
+      box.style.justifyContent = 'center';
+
+      for (const link of links.children) {
+
+        const item = link.cloneNode(true);
+
+        item.style.cssText = `
+          display:flex;
+          align-items:center;
+          gap:9px;
+          padding:7px 16px 7px 7px;
+          border-radius:32px;
+          border:1px solid #ffffff45;
+          background:#ffffff0d;
+          color:white;
+          font-size:15px;
+          font-weight:700;
+          text-decoration:none;
+          transition:all .2s ease;
+        `;
+
+        const icon = item.firstElementChild;
+
+        const colors = {
+          'social-telegram':'#178fc6',
+          'social-youtube':'#d73737',
+          'social-instagram':'#bc3282'
+        };
+
+        const key = item.classList[1];
+
+        const bg = icon.style.background ||
+          colors[key] || '#247de2';
+
+        icon.style.cssText = `
+          display:grid;
+          place-items:center;
+          width:34px;
+          height:34px;
+          border-radius:50%;
+          color:white;
+          background:${bg};
+        `;
+
+        item.onmouseenter = () => {
+          item.style.transform='translateY(-3px)';
+          item.style.borderColor='#f3d482';
+        };
+
+        item.onmouseleave = () => {
+          item.style.transform='none';
+          item.style.borderColor='#ffffff45';
+        };
+
+        box.append(item);
+      }
+
+      panel.append(title, description, box);
+      grid.after(panel);
+    }
     if(links.children.length)footer.append(links);
   }
   document.documentElement.dataset.siteReady='true';
