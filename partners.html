@@ -517,10 +517,59 @@ href="mailto:bf.yarilo@yandex.ru">
 bf.yarilo@yandex.ru
 </a>
 
+<button class="partner-button"
+style="border:none;cursor:pointer;font-size:16px;"
+onclick="document.getElementById('partner-contact').showModal()">
+Предложить сотрудничество
+</button>
+
+<dialog id="partner-contact"
+style="border:none;border-radius:20px;padding:30px;
+max-width:420px;width:85%;box-sizing:border-box;
+background:#f8f5eb;color:#10352b;text-align:center;">
+
+<h2>Сотрудничество с БФ «ЯРИЛО»</h2>
+
+<p>Благодарим вас за готовность помочь!
+Свяжитесь с нами удобным для вас способом.</p>
+
+<p><strong>Невзорова Эльвира Викторовна</strong></p>
+
+<p>
+<a href="tel:+79917593068"
+style="color:#10352b;font-size:20px;font-weight:bold;">
++7 (991) 759-30-68
+</a>
+</p>
+
+<p>
+<strong>bf.yarilo@yandex.ru</strong>
+</p>
+
+<p>
 <a class="partner-button"
 href="mailto:bf.yarilo@yandex.ru?subject=Сотрудничество%20с%20БФ%20ЯРИЛО">
-Предложить сотрудничество
+Написать письмо
 </a>
+</p>
+
+<p>
+<button class="partner-button"
+style="border:none;cursor:pointer;"
+onclick="navigator.clipboard.writeText('bf.yarilo@yandex.ru').then(()=>this.textContent='Адрес скопирован!').catch(()=>alert('Скопируйте адрес вручную: bf.yarilo@yandex.ru'))">
+Скопировать почту
+</button>
+</p>
+
+<p>
+<button class="partner-button"
+style="border:none;cursor:pointer;"
+onclick="document.getElementById('partner-contact').close()">
+Закрыть
+</button>
+</p>
+
+</dialog>
 
 </section>
 
