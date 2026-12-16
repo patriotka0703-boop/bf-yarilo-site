@@ -114,7 +114,8 @@ window.YARILO = {
         "https://rutube.ru/play/embed/244e526b334de4b5630e1ea7cf27de53",
         "https://rutube.ru/play/embed/e7e6a71020d9c4de5027beae74f822a7",
         "https://rutube.ru/play/embed/a92912b743da2ba14a788252d6e2dbf2",
-        "https://rutube.ru/play/embed/ee4bc202fdec44f19bfd21595c5af76d"
+        "https://rutube.ru/play/embed/ee4bc202fdec44f19bfd21595c5af76d",
+        "https://rutube.ru/play/embed/cdb7e782c5d219a15d7fd3eb04df505c"
       ],
       "pageTitle": "Гуманитарная помощь мирным жителям прифронтовых районов",
       "pageText": "Благотворительный фонд «ЯРИЛО» оказывает гуманитарную помощь мирным жителям прифронтовых районов ДНР, ЛНР, Курской, Брянской и Белгородской областей. Наши волонтёры лично доставляют продукты питания, питьевую воду, средства гигиены и предметы первой необходимости пожилым людям, семьям с детьми, людям с инвалидностью и пострадавшим от боевых действий.",
