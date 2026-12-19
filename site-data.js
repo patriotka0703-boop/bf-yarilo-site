@@ -439,7 +439,9 @@ window.YARILO = {
           "photos": [
             "uploads/admin-86eeac7e-f6f1-4495-8bc8-54fafed3e4f0.png"
           ],
-          "videos": [],
+          "videos": [
+            "https://rutube.ru/play/embed/03ede807447c59f00c1aab32df711a0a"
+          ],
           "mediaDescriptions": {}
         }
       ]
